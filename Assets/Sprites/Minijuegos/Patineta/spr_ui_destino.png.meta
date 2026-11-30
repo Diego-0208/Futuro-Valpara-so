@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 8b1108f5a1aeeb7419097b1e7d2e826b
+guid: 889a39000b66dcc478049dac6897bb5f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2231363720849316629
-    second: spr_naranja_naranja_0
+      213: -7449173213143428239
+    second: spr_ui_destino_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -113,13 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: spr_naranja_naranja_0
+      name: spr_ui_destino_0
       rect:
         serializedVersion: 2
-        x: 2
-        y: 6
-        width: 84
-        height: 64
+        x: 0
+        y: 0
+        width: 973
+        height: 97
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 51bdae95b7567fe10800000000000000
-      internalID: 2231363720849316629
+      spriteID: 1731b381e683f9890800000000000000
+      internalID: -7449173213143428239
       vertices: []
       indices: 
       edges: []
@@ -138,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      spr_naranja_naranja_0: 2231363720849316629
+      spr_ui_destino_0: -7449173213143428239
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

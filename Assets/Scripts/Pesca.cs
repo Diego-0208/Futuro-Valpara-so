@@ -39,7 +39,7 @@ public class Pesca : MonoBehaviour
         if(timer>0 && t_movible.localPosition.x<2.3f && derecha && captura<1)
         {   t_movible.localPosition=new Vector2(t_movible.localPosition.x+(Time.deltaTime*2),0);   }
         if(InputController.Instance.space.WasPressedThisFrame())
-        {  derecha=!derecha;  }
+        {  derecha=!derecha;   t_movible.localScale=new Vector3(-t_movible.localScale.x,t_movible.localScale.y);   }
     }
     async void Pez()
     {
@@ -68,7 +68,7 @@ public class Pesca : MonoBehaviour
         {   captura+=Time.deltaTime*.2f;   }else
         if(!dentro && captura>0)
         {   captura-=Time.deltaTime*.07f;   }
-        t_barrapez.localScale=new Vector3(captura,1);
+        t_barrapez.GetComponent<SpriteRenderer>().size=new Vector3(2.37233f,7.03f/1f*captura);
         if(captura>=1)
         {   Won();   }
     }

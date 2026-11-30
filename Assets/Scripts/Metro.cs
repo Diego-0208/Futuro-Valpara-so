@@ -3,63 +3,68 @@ using TMPro;
 using UnityEngine;
 public class Metro : MonoBehaviour
 {
-    public Transform t_borde,t_barraEnergia;
-    Transform[] t_direcciones=new Transform[4];
-    SpriteRenderer[] sr_direcciones=new SpriteRenderer[4];
-    int _posActual=-1;
-    public Color c_off,c_on;
-    int _score;
-    public TextMeshPro txt_score;
+    public Transform t_barraEnergia;
     bool terminado,doneBefore;
     float timer=20;
     public GameObject go_final,go_perdiste;
+    int etapa=0,actual=0;
+    public Transform[] t_etapas;
+    public int[] inputs;
+    public Sprite[] spr_inputs;
+    SpriteRenderer[] sr_inputs=new SpriteRenderer[4];
+    public Transform t_val;
     void Start()
     {
-        if(GameManager.Instance.GetMetroDone()){   doneBefore=true;   }
+        // if(GameManager.Instance.GetMetroDone()){   doneBefore=true;   }
 
-        for(int i=0; i<4; i++)
-        {   t_direcciones[i]=t_borde.parent.GetChild(i);  sr_direcciones[i]=t_borde.parent.GetChild(i).GetComponent<SpriteRenderer>();   }
-        CambiarPosicion();
+        RandomInputs();
     }
     void Update()
-    {   Tiempo();   Inputs();   }
+    {   Tiempo();   }
     void Tiempo()
     {
-        if(timer>0 && !terminado && !GameManager.Instance.GetEnPausa() && _score<30)
-        {   timer-=Time.deltaTime;  t_barraEnergia.localScale=new Vector2(timer/20,1);   }else
+        if(timer>0 && !terminado && !GameManager.Instance.GetEnPausa() && etapa!=3)
+        {   timer-=Time.deltaTime;  t_barraEnergia.localScale=new Vector2(timer/20,1);   Inputs();   }else
         if(timer<=0 && !terminado)
         {   Lost();   }else
-        if(_score==30 && !terminado)
+        if(etapa==3 && !terminado)
         {   Won();   }
     }
     void Inputs()
     {
-        if(InputController.Instance.w.WasPressedThisFrame() && _posActual==0 && !terminado)
-        {   SumarPuntaje();   }
-        if(InputController.Instance.a.WasPressedThisFrame() && _posActual==1 && !terminado)
-        {   SumarPuntaje();   }
-        if(InputController.Instance.s.WasPressedThisFrame() && _posActual==2 && !terminado)
-        {   SumarPuntaje();   }
-        if(InputController.Instance.d.WasPressedThisFrame() && _posActual==3 && !terminado)
-        {   SumarPuntaje();   }
+        if(InputController.Instance.w.WasPressedThisFrame())
+        {   if(inputs[actual]==0){   sr_inputs[actual].sprite=null;   actual++;   }
+            else{   Lost();   }   }else
+        if(InputController.Instance.a.WasPressedThisFrame())
+        {   if(inputs[actual]==1){   sr_inputs[actual].sprite=null;   actual++;   }
+            else{   Lost();   }   }else
+        if(InputController.Instance.s.WasPressedThisFrame())
+        {   if(inputs[actual]==2){   sr_inputs[actual].sprite=null;   actual++;   }
+            else{   Lost();   }   }else
+        if(InputController.Instance.d.WasPressedThisFrame())
+        {   if(inputs[actual]==3){   sr_inputs[actual].sprite=null;   actual++;   }
+            else{   Lost();   }   }
+
+        if(actual==4){   etapa++;   CambioEtapa();   actual=0;   }
     }
-    async void CambiarPosicion()
+    void RandomInputs()
     {
-        int nuevo=_posActual;
-        while(nuevo==_posActual){   nuevo=Random.Range(0,4);   }
-        _posActual=nuevo;
-        t_borde.DOMove(t_direcciones[nuevo].position,.15f);
-        for(int i=0; i<4; i++){   sr_direcciones[i].color=c_off;   }
-        sr_direcciones[nuevo].color=c_on;
-        await GameManager.Instance.Esperar(Random.Range(2,2));
-        if(!terminado){   CambiarPosicion();   }
+        if(etapa==4){   return;   }
+        inputs=new int[]{   Random.Range(0,4),Random.Range(0,4),Random.Range(0,4),Random.Range(0,4)   };
+        for(int i=0;i<4;i++)
+        {
+            sr_inputs[i]=t_etapas[etapa].GetChild(i).GetComponent<SpriteRenderer>();
+            sr_inputs[i].sprite=spr_inputs[inputs[i]];
+            sr_inputs[i].enabled=true;
+        }
     }
-    void SumarPuntaje()
-    {
-        _score++;
-        if(_score<30)
-        {   txt_score.text=_score+"/30";   }else{   txt_score.text="30/30";   Won();   }
-    }
+    void CambioEtapa()
+    {   if(etapa==3){   return;   }   /*cambiar fondo*/   t_val.DOMove(t_etapas[etapa].GetChild(4).position,.3f);   RandomInputs();   }
+
+
+
+
+
     void Won()
     {
         DOTween.KillAll();

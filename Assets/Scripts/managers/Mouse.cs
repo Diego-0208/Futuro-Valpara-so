@@ -94,9 +94,9 @@ public class Mousey : MonoBehaviour
         }else
         if(col && GameManager.Instance.GetEstado()=="actividad")
         {
-            if(go_activo.name=="patineta(Clone)"){    }else
-            if(go_activo.name=="vasos(Clone)"){  col.parent.parent.GetComponent<Vasos>().Resolver(col.name);   }else
-            if(go_activo.name=="bicicleta(Clone)"){    }
+            if(go_activo.name=="patineta(Clone)"){    }else //podría ser boton de pausa con mouse para todos? onda un else que tenga a todos
+            if(go_activo.name=="vasos(Clone)"){   col.parent.parent.GetComponent<Vasos>().Resolver(col.name);   }else
+            if(go_activo.name=="feria(Clone)"){   ScriptFeria(col.name,col.parent.parent.GetComponent<Feria>());   }
         }else
         if(col && GameManager.Instance.GetEstado()=="visual")
         {
@@ -170,5 +170,12 @@ public class Mousey : MonoBehaviour
         Debug.Log(GameManager.Instance.GetVolumen());
         aus_musica.volume=GameManager.Instance.GetVolumen()/10f;
         aus_sfx.volume=GameManager.Instance.GetSfx()/10f;
+    }
+    void ScriptFeria(string name, Feria x)
+    {
+        if(name=="0"){   x.FrutaNueva(0);   }else
+        if(name=="1"){   x.FrutaNueva(1);   }else
+        if(name=="2"){   x.FrutaNueva(2);   }else
+        if(name=="3"){   x.Confirmar();   }
     }
 }

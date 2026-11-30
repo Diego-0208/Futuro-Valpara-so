@@ -37,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -113,7 +113,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: spr_manzana_canasta_0
+      name: spr_manzana_canasta
       rect:
         serializedVersion: 2
         x: 3
@@ -121,7 +121,7 @@ TextureImporter:
         width: 424
         height: 258
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -138,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: f86c63b749dbbb140bda4a0e36f770df
     internalID: 0
     vertices: []
     indices: 
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      spr_manzana_canasta_0: -2720397215668217043
+      spr_manzana_canasta: -2720397215668217043
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
