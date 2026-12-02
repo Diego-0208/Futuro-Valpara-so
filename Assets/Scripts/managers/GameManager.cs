@@ -66,6 +66,30 @@ public class GameManager : MonoBehaviour
         if(!monumento_done && vasos_done && trole_done && feria_done){  sr_pvMonumento.color=c_yellow;  }
         if(!ascensor_done && patineta_done && bicicleta_done && feria_done){  sr_pvAscensor.color=c_yellow;  }
     }
+    public void Reproducir(bool loop,AudioClip clip,int mOe)
+    {
+        aus_mOe[mOe].clip=clip;
+        aus_mOe[mOe].Play();
+        aus_mOe[mOe].loop=loop;
+    }
+    public void Reproducir(bool loop,AudioClip clip,int mOe,float speed)
+    {
+        aus_mOe[mOe].clip=clip;
+        aus_mOe[mOe].Play();
+        aus_mOe[mOe].loop=loop;
+        aus_mOe[mOe].pitch=speed;
+    }
+    public void DetenerAudio()
+    {
+        aus_mOe[0].Stop();   aus_mOe[1].Stop();
+        aus_mOe[0].clip=null;   aus_mOe[1].clip=null;
+        aus_mOe[0].loop=false;   aus_mOe[1].loop=false;
+    }
+    public void PausarAudio()
+    {   aus_mOe[0].pitch=0;   aus_mOe[1].pitch=0;   }
+    public void ResumirAudio()
+    {   aus_mOe[0].pitch=1;   aus_mOe[1].pitch=1;   }
+
     [SerializeField]
     private string estado="menu";
     public string GetEstado(){  return estado;  } 
@@ -73,6 +97,7 @@ public class GameManager : MonoBehaviour
     public Color c_red,c_yellow,c_green;
     public SpriteRenderer sr_patineta,sr_vasos,sr_bicicleta,sr_metro,sr_pesca,sr_trole,sr_feria,
                           sr_pvMonumento,sr_pvAscensor,sr_pvLancha;
+    public AudioSource[] aus_mOe;
     public async UniTask Esperar(float segundos)
     {
         float tiempoRestante=segundos;  while (tiempoRestante>0)

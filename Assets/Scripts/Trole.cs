@@ -9,13 +9,13 @@ public class Trole : MonoBehaviour
     int[] aEsperar;
     int lleva;
     public Transform t_val;
-    float timer,timerMax=50,timer2=5,inclitimer=10,espera=5;
+    float timer,timerMax=60,timer2=5,inclitimer=5,espera=2;
     bool esperando,terminado,doneBefore;
     public Transform t_barraEnergia,t_barraEnergia2;
     public GameObject go_final,go_perdiste;
-
+    public AudioClip auc_trole;
     void Start()
-    {   Inclinarse();   timer=timerMax;   doneBefore=GameManager.Instance.GetTroleDone();   }
+    {   Inclinarse();   timer=timerMax;   doneBefore=GameManager.Instance.GetTroleDone();   GameManager.Instance.Reproducir(true,auc_trole,0);   }
     void Update()
     {
         Tiempo();
@@ -83,6 +83,7 @@ public class Trole : MonoBehaviour
     void Won()
     {
         DOTween.KillAll();
+        GameManager.Instance.DetenerAudio();
         terminado=true;
         go_final.SetActive(true);
         GameManager.Instance.SetEstado("pausa");
@@ -91,6 +92,7 @@ public class Trole : MonoBehaviour
     void Lost()
     {
         DOTween.KillAll();
+        GameManager.Instance.DetenerAudio();
         terminado=true;
         go_perdiste.SetActive(true);
         GameManager.Instance.SetEstado("pausa");

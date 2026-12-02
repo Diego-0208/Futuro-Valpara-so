@@ -13,11 +13,15 @@ public class Metro : MonoBehaviour
     public Sprite[] spr_inputs;
     SpriteRenderer[] sr_inputs=new SpriteRenderer[4];
     public Transform t_val;
+    public SpriteRenderer sr_fondo;
+    public Sprite[] spr_fondo;
+    public AudioClip auc_metro;
     void Start()
     {
         // if(GameManager.Instance.GetMetroDone()){   doneBefore=true;   }
 
         RandomInputs();
+        GameManager.Instance.Reproducir(false,auc_metro,1);
     }
     void Update()
     {   Tiempo();   }
@@ -59,15 +63,11 @@ public class Metro : MonoBehaviour
         }
     }
     void CambioEtapa()
-    {   if(etapa==3){   return;   }   /*cambiar fondo*/   t_val.DOMove(t_etapas[etapa].GetChild(4).position,.3f);   RandomInputs();   }
-
-
-
-
-
+    {   if(etapa==3){   return;   }   sr_fondo.sprite=spr_fondo[etapa-1];   t_val.DOMove(t_etapas[etapa].GetChild(4).position,.3f);   RandomInputs();   }
     void Won()
     {
         DOTween.KillAll();
+        GameManager.Instance.DetenerAudio();
         terminado=true;
         go_final.SetActive(true);
         GameManager.Instance.SetEstado("pausa");
@@ -76,6 +76,7 @@ public class Metro : MonoBehaviour
     void Lost()
     {
         DOTween.KillAll();
+        GameManager.Instance.DetenerAudio();
         terminado=true;
         go_perdiste.SetActive(true);
         GameManager.Instance.SetEstado("pausa");

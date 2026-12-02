@@ -13,11 +13,16 @@ public class Patineta : MonoBehaviour
     public Transform t_progreso;
     public GameObject go_final,go_perdiste;
     bool terminado,doneBefore;
+    public AudioClip auc_patineta;
     void Start()
     {   timer=maxTimer;
         SpawnDir();  sr_direccion.enabled=true;
         doneBefore=GameManager.Instance.GetPatinetaDone();
-        UpdateScore();  }
+        UpdateScore();
+
+        GameManager.Instance.Reproducir(true,auc_patineta,0);
+
+    }
     void Update()
     {
         Tiempo();
@@ -54,6 +59,7 @@ public class Patineta : MonoBehaviour
     void Won()
     {
         DOTween.KillAll();
+        GameManager.Instance.DetenerAudio();
         terminado=true;
         go_final.SetActive(true);
         GameManager.Instance.SetEstado("pausa");
@@ -62,6 +68,7 @@ public class Patineta : MonoBehaviour
     void Lost()
     {
         DOTween.KillAll();
+        GameManager.Instance.DetenerAudio();
         terminado=true;
         go_perdiste.SetActive(true);
         GameManager.Instance.SetEstado("pausa");

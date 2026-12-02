@@ -7,9 +7,11 @@ public class Mousey : MonoBehaviour
 {
     public GameObject pref_patineta,pref_vasos,pref_bicicleta,pref_metro,pref_pesca,pref_trole,pref_feria,
                       pref_monumento,pref_ascensor,pref_lancha;
-    public GameObject go_menu, go_mapa, go_pref, go_activo, go_pausa, go_pausamapa, go_pausavisual, go_intro,go_opciones;
+    public GameObject go_menu, go_mapa, go_pref, go_activo, go_pausa, go_pausamapa, go_pausavisual, go_intro,go_opciones,go_final;
     public Transform t_mouse;
     public SpriteRenderer sr_mouse;
+    public AudioClip auc_sfx;
+    bool finalVisitado;
     void Start()
     {
         Cursor.visible=false;
@@ -18,11 +20,11 @@ public class Mousey : MonoBehaviour
     {
         if(InputController.Instance.escape.WasPressedThisFrame() && GameManager.Instance.GetEstado()=="actividad")
         {
-            GameManager.Instance.SetEstado("pausa");  GameManager.Instance.SetEnPausa(true);  go_pausa.SetActive(true);
+            GameManager.Instance.SetEstado("pausa");   GameManager.Instance.PausarAudio();   GameManager.Instance.SetEnPausa(true);  go_pausa.SetActive(true);
         }
         if(InputController.Instance.escape.WasPressedThisFrame() && GameManager.Instance.GetEstado()=="visual")
         {
-            GameManager.Instance.SetEstado("pausa-visual");  GameManager.Instance.SetEnPausa(true);  go_pausavisual.SetActive(true);
+            GameManager.Instance.SetEstado("pausa-visual");   GameManager.Instance.PausarAudio();   DOTween.PauseAll(); GameManager.Instance.SetEnPausa(true);  go_pausavisual.SetActive(true);
         }
         if(InputController.Instance.escape.WasPressedThisFrame() && GameManager.Instance.GetEstado()=="mapa")
         {
@@ -32,12 +34,10 @@ public class Mousey : MonoBehaviour
         {
             GameManager.Instance.SetEstado("mapa");  go_pref=null;  Destroy(go_activo);  go_mapa.SetActive(true);
         }
-
         if(InputController.Instance.space.WasPressedThisFrame() && GameManager.Instance.GetEstado()=="intro")
         {
             GameManager.Instance.SetEstado("mapa");  GameManager.Instance.SetPrimeraVez(false);  go_intro.SetActive(false);  go_mapa.SetActive(true);
         }
-
         if(InputController.Instance.lClick.WasPressedThisFrame())
         {
             CheckFakeButtons();
@@ -87,9 +87,9 @@ public class Mousey : MonoBehaviour
 
             if(col.name=="pv_lancha" && GameManager.Instance.GetPescaDone() && GameManager.Instance.GetMetroDone())
             {    GameManager.Instance.SetEstado("visual");  go_pref=pref_lancha;  go_activo=Instantiate(go_pref);  go_mapa.SetActive(false);   }
-            if(col.name=="pv_monumento" && GameManager.Instance.GetVasosDone() /*&& GameManager.Instance.GetBicicletaDone()*/)
+            if(col.name=="pv_monumento" && GameManager.Instance.GetVasosDone() && GameManager.Instance.GetBicicletaDone())
             {    GameManager.Instance.SetEstado("visual");  go_pref=pref_monumento;  go_activo=Instantiate(go_pref);  go_mapa.SetActive(false);   }
-            if(col.name=="pv_ascensor" && GameManager.Instance.GetPatinetaDone() /*&& GameManager.Instance.GetBicicletaDone()*/)
+            if(col.name=="pv_ascensor" && GameManager.Instance.GetPatinetaDone() && GameManager.Instance.GetBicicletaDone())
             {    GameManager.Instance.SetEstado("visual");  go_pref=pref_ascensor;  go_activo=Instantiate(go_pref);  go_mapa.SetActive(false);   }
         }else
         if(col && GameManager.Instance.GetEstado()=="actividad")
@@ -100,14 +100,16 @@ public class Mousey : MonoBehaviour
         }else
         if(col && GameManager.Instance.GetEstado()=="visual")
         {
-            if(go_activo.name=="ascensor(Clone)"){  go_activo.GetComponent<Ascensor>().SetInteractuado(int.Parse(col.name));   }else
-            if(go_activo.name=="monumento(Clone)"){  go_activo.GetComponent<Monumento>().SetInteractuado(int.Parse(col.name));   }else
-            if(go_activo.name=="lancha(Clone)"){  go_activo.GetComponent<Lancha>().SetInteractuado(int.Parse(col.name));   }
+            if(col.name=="0")
+            {
+                go_activo.GetComponent<PV>().go_texto.SetActive(false);
+            }
         }else
         if(col && GameManager.Instance.GetEstado()=="pausa")
         {
             if(col.name=="0")
-            {   GameManager.Instance.SetEstado("actividad");  go_pausa.SetActive(false);  GameManager.Instance.SetEnPausa(false);  }//sacardepausa
+            {   GameManager.Instance.ResumirAudio();   //DOTween.
+                GameManager.Instance.SetEstado("actividad");  go_pausa.SetActive(false);  GameManager.Instance.SetEnPausa(false);  }//sacardepausa
             else
             if(col.name=="1")
             {   GameManager.Instance.SetEstado("pre");  Destroy(go_activo);  go_activo=Instantiate(go_pref);  go_pausa.SetActive(false);  GameManager.Instance.SetEnPausa(false);  }//reiniciar
@@ -118,10 +120,11 @@ public class Mousey : MonoBehaviour
         if(col && GameManager.Instance.GetEstado()=="pausa-visual")
         {
             if(col.name=="0")
-            {   GameManager.Instance.SetEstado("visual");  go_pausavisual.SetActive(false);  GameManager.Instance.SetEnPausa(false);  }//sacardepausa
+            {   GameManager.Instance.ResumirAudio();
+                GameManager.Instance.SetEstado("visual");  go_pausavisual.SetActive(false);  GameManager.Instance.SetEnPausa(false);  }//sacardepausa
             else
             if(col.name=="1")
-            {   GameManager.Instance.SetEstado("mapa");  go_mapa.SetActive(true);  Destroy(go_activo);  go_activo=null;  sr_mouse.enabled=true;  go_pausavisual.SetActive(false);  GameManager.Instance.SetEnPausa(false);   }//mapa
+            {   GameManager.Instance.DetenerAudio();   CheckFinal();   }//mapa
         }else
         if(col && GameManager.Instance.GetEstado()=="pausa-mapa")
         {
@@ -138,11 +141,19 @@ public class Mousey : MonoBehaviour
             if(col.name=="1")
             {    if(GameManager.Instance.GetVolumen()<10){   GameManager.Instance.SetVolumen(1);   }   ActualizarVol();   }else
             if(col.name=="2")
-            {    if(GameManager.Instance.GetSfx()>0){   GameManager.Instance.SetSfx(-1);   }   ActualizarVol();   }else
+            {    if(GameManager.Instance.GetSfx()>0){   GameManager.Instance.SetSfx(-1);   }   ActualizarVol();   GameManager.Instance.Reproducir(false,auc_sfx,1);   }else
             if(col.name=="3")
-            {    if(GameManager.Instance.GetSfx()<10){   GameManager.Instance.SetSfx(1);   }   ActualizarVol();   }
+            {    if(GameManager.Instance.GetSfx()<10){   GameManager.Instance.SetSfx(1);   }   ActualizarVol();   GameManager.Instance.Reproducir(false,auc_sfx,1);   }
             if(col.name=="4")
             {    GameManager.Instance.SetEstado("menu");   go_opciones.SetActive(false);   }
+        }else
+        if(col && GameManager.Instance.GetEstado()=="final")
+        {
+            if(col.name=="0")
+            {   GameManager.Instance.SetEstado("menu");  go_pausamapa.SetActive(false);  GameManager.Instance.SetEnPausa(false);  go_menu.SetActive(true);  go_final.SetActive(false);   }
+            else
+            if(col.name=="1")
+            {   GameManager.Instance.SetEstado("mapa");  go_mapa.SetActive(true);   GameManager.Instance.SetEnPausa(false);   go_final.SetActive(false);   }
         }
     }
     async void Intro()
@@ -156,6 +167,18 @@ public class Mousey : MonoBehaviour
         else
         {
             GameManager.Instance.SetEstado("mapa");  go_menu.SetActive(false);  go_mapa.SetActive(true);
+        }
+    }
+    void CheckFinal()
+    {
+        Destroy(go_activo);   go_activo=null;
+        go_pausavisual.SetActive(false);
+        if(GameManager.Instance.GetAscensorDone() && GameManager.Instance.GetMonumentoDone() && GameManager.Instance.GetLanchaDone() && !finalVisitado)
+        {   finalVisitado=true;   GameManager.Instance.SetEstado("final");   go_final.SetActive(true);   }
+        else
+        {
+            GameManager.Instance.SetEstado("mapa");   go_mapa.SetActive(true);  
+            GameManager.Instance.SetEnPausa(false);
         }
     }
     public SpriteRenderer[] sr_vol,sr_sfx;

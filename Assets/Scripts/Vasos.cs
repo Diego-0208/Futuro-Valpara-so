@@ -4,7 +4,7 @@ using UnityEngine;
 public class Vasos : MonoBehaviour
 {
     int _cantidadCambios=10;
-    public float _tiempoDeCambio;
+    public float _tiempoDeCambio,_pitchAudio;
     public Transform[] t_vasos;
     public Transform t_moneda;
     float[] v_posicionesx=new float[]{-1.6f,0,1.6f};
@@ -17,6 +17,7 @@ public class Vasos : MonoBehaviour
     public Transform t_barraEnergia;
     public GameObject go_final,go_perdiste;
     bool terminado,doneBefore;
+    public AudioClip auc_vasos;
     void Start()
     {
         if(GameManager.Instance.GetVasosDone()){   doneBefore=true;   }
@@ -56,8 +57,12 @@ public class Vasos : MonoBehaviour
         t_vasos[v1].DOLocalMoveX(v_posicionesx[actualPos[v2]],_tiempoDeCambio);
         t_vasos[v2].DOLocalMoveX(v_posicionesx[actualPos[v1]],_tiempoDeCambio);
         actualPos[v1]=actualPos[v2];  actualPos[v2]=temp;
-        await GameManager.Instance.Esperar(_tiempoDeCambio*1.1f);
 
+        GameManager.Instance.Reproducir(false,auc_vasos,1,_pitchAudio);
+        
+        await GameManager.Instance.Esperar(_tiempoDeCambio*1.1f);
+        
+        _pitchAudio*=1.15f;
         _tiempoDeCambio*=0.85f;  Cambio();
     }
     void Habilitados()
@@ -84,6 +89,7 @@ public class Vasos : MonoBehaviour
     void Won()
     {
         DOTween.KillAll();
+        GameManager.Instance.DetenerAudio();
         terminado=true;
         go_final.SetActive(true);
         GameManager.Instance.SetEstado("pausa");
@@ -92,6 +98,7 @@ public class Vasos : MonoBehaviour
     void Lost()
     {
         DOTween.KillAll();
+        GameManager.Instance.DetenerAudio();
         terminado=true;
         go_perdiste.SetActive(true);
         GameManager.Instance.SetEstado("pausa");

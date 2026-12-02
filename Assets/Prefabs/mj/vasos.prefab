@@ -144,6 +144,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Vasos
   _tiempoDeCambio: 1
+  _pitchAudio: 1
   t_vasos:
   - {fileID: 4626364526187842701}
   - {fileID: 381947574459298410}
@@ -155,6 +156,7 @@ MonoBehaviour:
   t_barraEnergia: {fileID: 7993007075613389780}
   go_final: {fileID: 7565754537287471327}
   go_perdiste: {fileID: 5110196421437726092}
+  auc_vasos: {fileID: 8300000, guid: 2ed399cc7cfbd264e803484226d546dd, type: 3}
 --- !u!1 &4766846644977520713
 GameObject:
   m_ObjectHideFlags: 0

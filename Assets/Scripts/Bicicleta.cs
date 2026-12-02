@@ -15,8 +15,10 @@ public class Bicicleta : MonoBehaviour
     public Transform t_barraEnergia;
     public GameObject go_final,go_perdiste;
     bool doneBefore;
+    public AudioClip auc_bicicleta;
     void Start()
     {
+        GameManager.Instance.Reproducir(true,auc_bicicleta,1);
         timer=timerMax;   doneBefore=GameManager.Instance.GetBicicletaDone();
         Spawn();
         CambiarVelocidad();
@@ -59,14 +61,16 @@ public class Bicicleta : MonoBehaviour
     void Won()
     {
         DOTween.KillAll();
+        GameManager.Instance.DetenerAudio();
         terminado=true;
         go_final.SetActive(true);
         GameManager.Instance.SetEstado("pausa");
         if(!doneBefore){   GameManager.Instance.SetBicicletaDone(true);   }
     }
-    void Lost()
+    public void Lost()
     {
         DOTween.KillAll();
+        GameManager.Instance.DetenerAudio();
         terminado=true;
         go_perdiste.SetActive(true);
         GameManager.Instance.SetEstado("pausa");

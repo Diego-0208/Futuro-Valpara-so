@@ -11,11 +11,13 @@ public class Pesca : MonoBehaviour
     bool terminado;
     bool doneBefore;
     public GameObject go_final,go_perdiste;
+    public AudioClip auc_pesca;
     void Start()
     {
         if(GameManager.Instance.GetPescaDone()){   doneBefore=true;   }
         timer=timerMax;
         Pez();
+        GameManager.Instance.Reproducir(true,auc_pesca,0);
     }
     void Update()
     {
@@ -75,6 +77,7 @@ public class Pesca : MonoBehaviour
     void Won()
     {
         DOTween.KillAll();
+        GameManager.Instance.DetenerAudio();
         terminado=true;
         go_final.SetActive(true);
         GameManager.Instance.SetEstado("pausa");
@@ -83,6 +86,7 @@ public class Pesca : MonoBehaviour
     void Lost()
     {
         DOTween.KillAll();
+        GameManager.Instance.DetenerAudio();
         terminado=true;
         go_perdiste.SetActive(true);
         GameManager.Instance.SetEstado("pausa");
